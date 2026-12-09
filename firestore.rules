@@ -1,0 +1,255 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Global Hardened Helpers
+    // =========================================================================
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOwner(ownerId) {
+      return isVerifiedUser() && request.auth.uid == ownerId;
+    }
+
+    // =========================================================================
+    // Entity Validation Blueprints
+    // =========================================================================
+
+    function isValidUser(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'email', 'displayName', 'photoURL', 'defaultYearFilter', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'email', 'displayName', 'photoURL', 'defaultYearFilter', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.uid) &&
+      data.uid == userId &&
+      data.uid == request.auth.uid &&
+      isValidString(data.email, 0, 320) &&
+      isValidString(data.displayName, 0, 160) &&
+      isValidString(data.photoURL, 0, 500) &&
+      data.defaultYearFilter in ['All', '2025', '2026'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidFolder(data, folderId) {
+      return data.keys().hasAll([
+        'id', 'ownerId', 'name', 'parentId', 'path', 'yearTag', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'ownerId', 'name', 'parentId', 'path', 'yearTag', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.id == folderId &&
+      isValidId(data.ownerId) &&
+      data.ownerId == request.auth.uid &&
+      isValidString(data.name, 1, 120) &&
+      (data.parentId == '' || isValidId(data.parentId)) &&
+      isValidString(data.path, 1, 500) &&
+      data.yearTag in ['2025', '2026', 'Other'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidDocument(data, docId) {
+      return data.keys().hasAll([
+        'id', 'ownerId', 'fileName', 'originalFileName', 'fileType', 'extension',
+        'mimeType', 'sizeBytes', 'folderId', 'folderPath', 'year', 'contentHash',
+        'extractionStatus', 'extractionNote', 'extractedText',
+        'ipPhoneModel', 'serialNumber', 'ipAddress', 'macAddress',
+        'employeeName', 'department', 'location', 'phoneExtension',
+        'issueDescription', 'complaintDetails', 'technicalReport',
+        'warrantyStatus', 'purchaseDate', 'replacementDetails', 'repairHistory',
+        'notes', 'lastOpenedAt', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'ownerId', 'fileName', 'originalFileName', 'fileType', 'extension',
+        'mimeType', 'sizeBytes', 'folderId', 'folderPath', 'year', 'contentHash',
+        'extractionStatus', 'extractionNote', 'extractedText',
+        'ipPhoneModel', 'serialNumber', 'ipAddress', 'macAddress',
+        'employeeName', 'department', 'location', 'phoneExtension',
+        'issueDescription', 'complaintDetails', 'technicalReport',
+        'warrantyStatus', 'purchaseDate', 'replacementDetails', 'repairHistory',
+        'notes', 'lastOpenedAt', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.id == docId &&
+      isValidId(data.ownerId) &&
+      data.ownerId == request.auth.uid &&
+      isValidString(data.fileName, 1, 255) &&
+      isValidString(data.originalFileName, 1, 255) &&
+      data.fileType in ['excel', 'word', 'pdf', 'other'] &&
+      isValidString(data.extension, 1, 20) &&
+      isValidString(data.mimeType, 0, 120) &&
+      (data.sizeBytes is int || data.sizeBytes is float) &&
+      data.sizeBytes >= 0 &&
+      (data.folderId == '' || isValidId(data.folderId)) &&
+      isValidString(data.folderPath, 0, 500) &&
+      data.year in ['2025', '2026', 'Unknown'] &&
+      isValidString(data.contentHash, 8, 128) &&
+      data.extractionStatus in ['extracted', 'ocr_required', 'partial', 'unsupported', 'error'] &&
+      isValidString(data.extractionNote, 0, 500) &&
+      isValidString(data.extractedText, 0, 40000) &&
+      isValidString(data.ipPhoneModel, 0, 200) &&
+      isValidString(data.serialNumber, 0, 200) &&
+      isValidString(data.ipAddress, 0, 100) &&
+      isValidString(data.macAddress, 0, 100) &&
+      isValidString(data.employeeName, 0, 200) &&
+      isValidString(data.department, 0, 200) &&
+      isValidString(data.location, 0, 200) &&
+      isValidString(data.phoneExtension, 0, 60) &&
+      isValidString(data.issueDescription, 0, 2000) &&
+      isValidString(data.complaintDetails, 0, 2000) &&
+      isValidString(data.technicalReport, 0, 2000) &&
+      isValidString(data.warrantyStatus, 0, 120) &&
+      isValidString(data.purchaseDate, 0, 80) &&
+      isValidString(data.replacementDetails, 0, 1000) &&
+      isValidString(data.repairHistory, 0, 2000) &&
+      isValidString(data.notes, 0, 4000) &&
+      isValidString(data.lastOpenedAt, 0, 60) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidComment(data, docId, commentId) {
+      return data.keys().hasAll(['id', 'ownerId', 'docId', 'text', 'createdAt']) &&
+      data.keys().hasOnly(['id', 'ownerId', 'docId', 'text', 'createdAt']) &&
+      isValidId(data.id) &&
+      data.id == commentId &&
+      isValidId(data.ownerId) &&
+      data.ownerId == request.auth.uid &&
+      isValidId(data.docId) &&
+      data.docId == docId &&
+      isValidString(data.text, 1, 1000) &&
+      data.createdAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collection Match Blocks
+    // =========================================================================
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUser(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUser(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'defaultYearFilter', 'updatedAt']);
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+
+    match /folders/{folderId} {
+      allow get: if isValidId(folderId) && isOwner(existing().ownerId);
+      allow list: if isVerifiedUser() && existing().ownerId == request.auth.uid;
+      allow create: if isValidId(folderId) &&
+        isVerifiedUser() &&
+        isValidFolder(incoming(), folderId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(folderId) &&
+        isOwner(existing().ownerId) &&
+        isValidFolder(incoming(), folderId) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'parentId', 'path', 'yearTag', 'updatedAt']);
+      allow delete: if isValidId(folderId) && isOwner(existing().ownerId);
+    }
+
+    match /documents/{docId} {
+      allow get: if isValidId(docId) && isOwner(existing().ownerId);
+      allow list: if isVerifiedUser() && existing().ownerId == request.auth.uid;
+      allow create: if isValidId(docId) &&
+        isVerifiedUser() &&
+        isValidDocument(incoming(), docId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(docId) &&
+        isOwner(existing().ownerId) &&
+        isValidDocument(incoming(), docId) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().originalFileName == existing().originalFileName &&
+        incoming().contentHash == existing().contentHash &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          // Action 1: Rename or move document between folders
+          incoming().diff(existing()).affectedKeys().hasOnly(['fileName', 'folderId', 'folderPath', 'year', 'updatedAt']) ||
+          // Action 2: Edit extracted IP Phone metadata and notes
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'ipPhoneModel', 'serialNumber', 'ipAddress', 'macAddress',
+            'employeeName', 'department', 'location', 'phoneExtension',
+            'issueDescription', 'complaintDetails', 'technicalReport',
+            'warrantyStatus', 'purchaseDate', 'replacementDetails', 'repairHistory',
+            'notes', 'year', 'updatedAt'
+          ]) ||
+          // Action 3: Track recently opened timestamp
+          incoming().diff(existing()).affectedKeys().hasOnly(['lastOpenedAt', 'updatedAt'])
+        );
+      allow delete: if isValidId(docId) && isOwner(existing().ownerId);
+
+      // Master Gate subcollection for timestamped document comments
+      match /comments/{commentId} {
+        allow get: if isValidId(docId) &&
+          isValidId(commentId) &&
+          isOwner(existing().ownerId) &&
+          get(/databases/$(database)/documents/documents/$(docId)).data.ownerId == request.auth.uid;
+        allow list: if isVerifiedUser() &&
+          existing().ownerId == request.auth.uid &&
+          get(/databases/$(database)/documents/documents/$(docId)).data.ownerId == request.auth.uid;
+        allow create: if isValidId(docId) &&
+          isValidId(commentId) &&
+          isVerifiedUser() &&
+          isValidComment(incoming(), docId, commentId) &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/documents/$(docId)) &&
+          get(/databases/$(database)/documents/documents/$(docId)).data.ownerId == request.auth.uid;
+        allow update: if false;
+        allow delete: if isValidId(docId) &&
+          isValidId(commentId) &&
+          isOwner(existing().ownerId) &&
+          get(/databases/$(database)/documents/documents/$(docId)).data.ownerId == request.auth.uid;
+      }
+    }
+  }
+}

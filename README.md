@@ -1,11 +1,24 @@
-<div align="center">
+# VoIPVault — IP Phone Document Management System
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Centralized personal office document management platform for organizing, extracting, searching, and backing up 2025 and 2026 IP Phone records (Excel, Word, and PDF).
 
-  <h1>Built with AI Studio</h2>
+## Architecture (Firebase Spark Free Plan)
+- **Authentication**: Firebase Authentication (Google Sign-In + optional Email/Password with email verification).
+- **Cloud Search Index**: Cloud Firestore (`users`, `folders`, `documents`, `documents/{docId}/comments`), secured with owner-only rules in `firestore.rules`.
+- **Original File Storage**: Local browser IndexedDB (`idb`) paired with portable full-collection `.zip` backup and restore (because Firebase Cloud Storage requires Blaze billing on new projects).
+- **Client-Side Extraction**: SheetJS (`xlsx`), Mammoth (`mammoth`), and PDF.js (`pdfjs-dist`) run locally in the browser with zero paid AI APIs.
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Local Development
+```bash
+npm install
+npm run dev
+```
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Production Build & GitHub Pages
+```bash
+npm run lint
+npm run build
+npm run preview
+```
 
-</div>
+Push to `main` and enable **Settings → Pages → GitHub Actions**. Remember to add `YOUR_USERNAME.github.io` under **Firebase Console → Authentication → Settings → Authorized domains**.

@@ -1,0 +1,8 @@
+{
+  "name": "VoIPVault — IP Phone Document Management System",
+  "description": "Centralized IP Phone document management system for 2025 and 2026 Excel, Word, and PDF records with bulk folder upload, automatic metadata extraction, multi-filter search, and Firebase persistence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

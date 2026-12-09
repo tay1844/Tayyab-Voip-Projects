@@ -1,0 +1,328 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Authenticated office account profile and workspace preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 320
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "defaultYearFilter": {
+          "type": "string",
+          "enum": ["All", "2025", "2026"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "photoURL", "defaultYearFilter", "createdAt", "updatedAt"]
+    },
+    "Folder": {
+      "title": "Folder",
+      "description": "Virtual folder or subfolder preserving original IP Phone directory structure.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "parentId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "yearTag": {
+          "type": "string",
+          "enum": ["2025", "2026", "Other"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "name", "parentId", "path", "yearTag", "createdAt", "updatedAt"]
+    },
+    "IpPhoneDocument": {
+      "title": "IP Phone Document",
+      "description": "Indexed metadata, extracted IP phone records, and searchable text for an uploaded office document.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "originalFileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "fileType": {
+          "type": "string",
+          "enum": ["excel", "word", "pdf", "other"]
+        },
+        "extension": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "mimeType": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "sizeBytes": {
+          "type": "number"
+        },
+        "folderId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "folderPath": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "year": {
+          "type": "string",
+          "enum": ["2025", "2026", "Unknown"]
+        },
+        "contentHash": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        },
+        "extractionStatus": {
+          "type": "string",
+          "enum": ["extracted", "ocr_required", "partial", "unsupported", "error"]
+        },
+        "extractionNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "extractedText": {
+          "type": "string",
+          "maxLength": 40000
+        },
+        "ipPhoneModel": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "serialNumber": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "ipAddress": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "macAddress": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "employeeName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "department": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "phoneExtension": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "issueDescription": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "complaintDetails": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "technicalReport": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "warrantyStatus": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "purchaseDate": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "replacementDetails": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "repairHistory": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "lastOpenedAt": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "fileName",
+        "originalFileName",
+        "fileType",
+        "extension",
+        "mimeType",
+        "sizeBytes",
+        "folderId",
+        "folderPath",
+        "year",
+        "contentHash",
+        "extractionStatus",
+        "extractionNote",
+        "extractedText",
+        "ipPhoneModel",
+        "serialNumber",
+        "ipAddress",
+        "macAddress",
+        "employeeName",
+        "department",
+        "location",
+        "phoneExtension",
+        "issueDescription",
+        "complaintDetails",
+        "technicalReport",
+        "warrantyStatus",
+        "purchaseDate",
+        "replacementDetails",
+        "repairHistory",
+        "notes",
+        "lastOpenedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DocumentComment": {
+      "title": "Document Comment",
+      "description": "Timestamped user note or comment attached to an IP Phone document.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "docId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "docId", "text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/User"
+      },
+      "description": "Private user account record storing workspace preferences."
+    },
+    "/folders/{folderId}": {
+      "schema": {
+        "$ref": "#/entities/Folder"
+      },
+      "description": "User-owned folders and subfolders preserving uploaded directory hierarchies."
+    },
+    "/documents/{docId}": {
+      "schema": {
+        "$ref": "#/entities/IpPhoneDocument"
+      },
+      "description": "User-owned IP Phone document metadata, extracted device fields, and searchable text."
+    },
+    "/documents/{docId}/comments/{commentId}": {
+      "schema": {
+        "$ref": "#/entities/DocumentComment"
+      },
+      "description": "User comments and notes attached to a specific document."
+    }
+  }
+}
